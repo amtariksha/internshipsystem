@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/lib/i18n/navigation";
+import { routing } from "@/lib/i18n/routing";
+import {
+  SITE_NAME,
+  SITE_URL,
+  buildLocalizedUrl,
+  buildPageMetadata,
+} from "@/lib/seo/metadata";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
@@ -9,6 +17,59 @@ import { Badge } from "@/components/ui/badge";
 
 interface LandingPageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: LandingPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo.home" });
+  return buildPageMetadata({
+    locale,
+    path: "",
+    title: t("title"),
+    description: t("description"),
+  });
+}
+
+/**
+ * Structured data for the homepage. Only fields backed by the repo are
+ * emitted — no prices, ratings, addresses or social profiles.
+ */
+function buildHomeJsonLd(locale: string, description: string) {
+  const organizationId = `${SITE_URL}/#organization`;
+  const inLanguage = [...routing.locales];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: SITE_NAME,
+        legalName: "Amtariksha Tech Pvt Ltd",
+        url: SITE_URL,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        inLanguage,
+        publisher: { "@id": organizationId },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${SITE_URL}/#webapp`,
+        name: SITE_NAME,
+        url: buildLocalizedUrl(locale, ""),
+        description,
+        applicationCategory: "EducationalApplication",
+        inLanguage,
+        publisher: { "@id": organizationId },
+      },
+    ],
+  };
 }
 
 export default async function LandingPage({ params }: LandingPageProps) {
@@ -21,6 +82,8 @@ export default async function LandingPage({ params }: LandingPageProps) {
 
   const t = await getTranslations({ locale, namespace: "landing" });
   const td = await getTranslations({ locale, namespace: "dimensions" });
+  const tSeo = await getTranslations({ locale, namespace: "seo.home" });
+  const jsonLd = buildHomeJsonLd(locale, tSeo("description"));
 
   const features = [
     { key: "dimensions" as const, icon: "📊" },
@@ -37,6 +100,13 @@ export default async function LandingPage({ params }: LandingPageProps) {
 
   return (
     <div className="flex min-h-full flex-col">
+      {/* "<" is escaped so no string value can close the script element. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Navbar />
 
       <main id="main-content" className="flex-1">
@@ -46,8 +116,12 @@ export default async function LandingPage({ params }: LandingPageProps) {
             <Badge variant="secondary" className="mb-4">
               {t("hero.badge")}
             </Badge>
-            <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+            {/* Brand tagline; the descriptive line below is the page's one H1. */}
+            <p className="text-xl font-semibold tracking-tight sm:text-2xl">
               {t("hero.title")}
+            </p>
+            <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              {t("hero.h1")}
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
               {t("hero.subtitle")}
@@ -75,9 +149,11 @@ export default async function LandingPage({ params }: LandingPageProps) {
                 <Card key={key} className="bg-card">
                   <CardContent className="pt-6">
                     <div className="text-3xl">{icon}</div>
-                    <h3 className="mt-3 font-semibold">
+                    {/* h2, not h3: these cards come before the page's first
+                        h2, and a heading level must not be skipped. */}
+                    <h2 className="mt-3 font-semibold">
                       {t(`features.${key}.title`)}
-                    </h3>
+                    </h2>
                     <p className="mt-2 text-sm text-muted-foreground">
                       {t(`features.${key}.description`)}
                     </p>

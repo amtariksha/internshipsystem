@@ -34,6 +34,12 @@ export default clerkMiddleware(async (auth, req) => {
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Root metadata files (robots.txt, sitemap.xml, manifest.json, llms.txt,
+    // opengraph-image, twitter-image, icon, apple-icon) must bypass this proxy:
+    // the locale middleware otherwise 307s them to /en/<file>, which is a 404.
+    // The lookahead is evaluated right after the leading "/" and each name is
+    // "$"-anchored, so only these exact root paths are excluded — never a
+    // /:locale/... page, and never a longer path that merely starts with one.
+    "/((?!_next|(?:robots\\.txt|sitemap\\.xml|manifest\\.json|llms\\.txt|opengraph-image|twitter-image|apple-icon|icon)$|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
   ],
 };

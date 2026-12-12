@@ -1,9 +1,22 @@
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo.terms" });
+  return buildPageMetadata({
+    locale,
+    path: "/terms",
+    title: t("title"),
+    description: t("description"),
+  });
+}
 
 export default function TermsPage() {
   const t = useTranslations("legal");
