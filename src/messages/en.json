@@ -30,6 +30,7 @@
   "landing": {
     "hero": {
       "badge": "12 Dimensions · AI-Adaptive · Multilingual",
+      "h1": "AI entrepreneurial aptitude test for students and founders",
       "title": "Discover Your Entrepreneurial DNA",
       "subtitle": "AI-powered assessment across 12 scientifically-grounded dimensions. Understand your strengths, growth areas, and career readiness.",
       "cta": "Start Your Assessment",
@@ -46,7 +47,7 @@
       },
       "multilingual": {
         "title": "Multilingual",
-        "description": "Take the assessment in English or Hindi. More languages coming soon."
+        "description": "Take the assessment in English, Hindi, Telugu, Tamil or Kannada."
       },
       "antiCheat": {
         "title": "Integrity Protected",
@@ -393,5 +394,27 @@
     "label": "Quick gut response",
     "instruction": "Don't overthink it — pick the option that feels most natural, fast.",
     "secondsLeft": "{seconds}s left"
+  },
+  "seo": {
+    "home": {
+      "title": "Entrepreneur Aptitude Test for Students & Founders | AEDHAS",
+      "description": "Take the AI-guided entrepreneurial aptitude test: 12 research-based dimensions in 5 Indian languages. See your strengths and growth areas. Start now."
+    },
+    "astroQuick": {
+      "title": "Career by Date of Birth: Numerology Career Analysis | AEDHAS",
+      "description": "Enter your name and date of birth for a numerology career analysis. See your destiny, soul and personality numbers and your top career matches."
+    },
+    "astroFull": {
+      "title": "Career Kundli: Vedic Astrology Career Analysis | AEDHAS",
+      "description": "Get a Vedic career kundli from your date, time and place of birth: planetary positions, ascendant, current dasha and career fields that fit you."
+    },
+    "privacy": {
+      "title": "Privacy Policy | AEDHAS",
+      "description": "How AEDHAS collects, uses, stores and protects your personal data under India's DPDP Act 2023, including guardian consent for users under 18."
+    },
+    "terms": {
+      "title": "Terms of Service | AEDHAS",
+      "description": "Terms for using the AEDHAS assessment platform: accurate information, honest responses, indicative results and how changes to the terms apply."
+    }
   }
 }
